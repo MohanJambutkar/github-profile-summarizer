@@ -37,17 +37,26 @@ pipeline {
       }
     }
 
-  stage('Deploy image'){
-    steps{
-      sh 'docker run -d -p 8081:80 $IMAGE_NAME:$IMAGE_TAG'
+    stage('Deploy image') {
+      environment {
+        // Securely load GitHub token from Jenkins credentials
+        GITHUB_TOKEN = credentials('github-mohan')
+      }
+      steps {
+        // Run the container with GitHub token passed as an environment variable
+        sh '''
+          docker run -d \
+            -e GITHUB_TOKEN=${GITHUB_TOKEN} \
+            -p 8081:80 \
+            $IMAGE_NAME:$IMAGE_TAG
+        '''
+      }
     }
-   }
   }
 
   post {
     always {
-      echo "✅ Image pushed: $IMAGE_NAME:$IMAGE_TAG"
+      echo "✅ Image pushed and deployed: $IMAGE_NAME:$IMAGE_TAG"
     }
   }
 }
-
